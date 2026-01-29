@@ -1,0 +1,16 @@
+// BIND9 Secondary DNS Server - Local Zone Configuration
+
+// Catalog Zone (RFC 9432)
+// This zone manages member zones automatically.
+// When PTR records are added/removed in the catalog zone,
+// BIND will automatically add/remove the corresponding zones.
+zone "catalog.internal" {
+    type secondary;
+    primaries { 10.0.2.10; };
+    file "/var/cache/bind/catalog.internal.db";
+    allow-transfer { none; };
+};
+
+// Member zones (example.com, test.example) are automatically
+// created by BIND based on PTR records in catalog.internal.
+// No manual zone definitions needed here!

@@ -1,0 +1,70 @@
+options {
+    directory "/var/cache/bind";
+
+    // Listen on all interfaces
+    listen-on { any; };
+    listen-on-v6 { any; };
+
+    // Allow queries from anywhere (for testing)
+    allow-query { any; };
+
+    // Allow zone transfers from master
+    allow-transfer { none; };
+
+    // Allow notify from master
+    allow-notify { 10.0.2.10; };
+
+    // Disable recursion (authoritative only)
+    recursion no;
+
+    // DNSSEC validation
+    dnssec-validation auto;
+
+    // Logging
+    querylog yes;
+
+    // Catalog zones require this
+    notify explicit;
+
+    // Save zone files in text format instead of raw/binary
+    masterfile-format text;
+
+    // Catalog Zone configuration (RFC 9432)
+    // Automatically add/remove zones based on catalog zone content
+    catalog-zones {
+        zone "catalog.internal"
+            default-primaries { 10.0.2.10; }
+            in-memory no
+            zone-directory "/var/cache/bind";
+    };
+};
+
+// Logging configuration
+logging {
+    channel default_log {
+        file "/var/log/bind/default.log" versions 3 size 5m;
+        severity info;
+        print-time yes;
+        print-severity yes;
+        print-category yes;
+    };
+
+    channel query_log {
+        file "/var/log/bind/query.log" versions 3 size 10m;
+        severity debug;
+        print-time yes;
+    };
+
+    channel xfer_log {
+        file "/var/log/bind/xfer.log" versions 3 size 5m;
+        severity info;
+        print-time yes;
+        print-severity yes;
+    };
+
+    category default { default_log; };
+    category queries { query_log; };
+    category xfer-in { xfer_log; };
+    category xfer-out { xfer_log; };
+    category notify { xfer_log; };
+};

@@ -1,0 +1,41 @@
+services:
+  master:
+    build:
+      context: ./master
+      dockerfile: Dockerfile
+    container_name: dns-master
+    hostname: dns-master
+    ports:
+      - "5353:53/udp"
+      - "5353:53/tcp"
+    volumes:
+      - ./master:/app
+    networks:
+      dnsnet:
+        ipv4_address: 10.0.2.10
+    restart: unless-stopped
+
+  secondary:
+    build:
+      context: ./secondary
+      dockerfile: Dockerfile
+    container_name: dns-secondary
+    hostname: dns-secondary
+    ports:
+      - "5354:53/udp"
+      - "5354:53/tcp"
+    volumes:
+      - ./secondary/zones:/var/cache/bind
+    networks:
+      dnsnet:
+        ipv4_address: 10.0.2.11
+    depends_on:
+      - master
+    restart: unless-stopped
+
+networks:
+  dnsnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.2.0/24
